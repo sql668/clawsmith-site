@@ -71,7 +71,7 @@
             target="_blank"
             rel="noreferrer"
           >
-            安装 v0.1.10
+            安装 clawsmith
           </a>
         </div>
 
@@ -188,6 +188,9 @@
                 </a>
 <a href="#web" data-doc-link data-keywords="web workspace session panel">
                   Web 工作台
+                </a>
+<a href="#personal-tasks" data-doc-link data-keywords="personal tasks 待办 截止 优先级">
+                  个人待办
                 </a>
 <a href="#recovery" data-doc-link data-keywords="recovery checkpoint unknown resume">
                   失败恢复
@@ -693,6 +696,13 @@ clawsmith --prompt "修复登录超时；先定位调用链，修改后运行 pn
 /model default my-gateway/model-id
 /model switch</code></pre>
             </div>
+            <span id="providers-在-web-添加-provider" aria-hidden="true"></span>
+            <h3 id="settings-models">在 Web 添加 Provider</h3>
+            <ol>
+              <li>打开「设置 → 模型」，展开「添加 Provider」。填写名称并选择端点支持的 API 协议。</li>
+              <li>填写 API 根地址和服务商给出的模型 ID。端点要求鉴权时，填写该服务商签发的 API Key。</li>
+              <li>保存后可展开对应的 Provider 编辑模型。全局默认项用于新会话。</li>
+            </ol>
             <h3>声明兼容性，不按厂商名称分支</h3>
             <div class="docs-code" data-language="json">
               <pre><code>{
@@ -1000,6 +1010,10 @@ cancel_command(taskId="command-…")</code></pre>
                 <code>orphaned</code> 或 <code>unknown</code>，避免重复副作用。
               </p>
             </aside>
+
+            <h3 id="settings-commands">查看和控制长任务</h3>
+            <p>打开「设置 → 长任务」，查看当前会话或当前身份可见的后台任务。展开任务读取输出、退出状态和截断提示。需要停止时，使用任务支持的取消操作。</p>
+            <p>交互终端的输入、尺寸调整和接管依赖当前宿主能力与任务权限。先展开终端能力查看可用操作，诊断输出较长时可按需加载更多。</p>
           </section>
 
           <section class="docs-section" aria-labelledby="messages">
@@ -1051,6 +1065,14 @@ POST /sessions/:id/turns
 read_artifact(artifactId, query="ERROR")
 read_artifact(artifactId, offset=64000, maxBytes=32000)</code></pre>
             </div>
+
+            <h3 id="settings-attachments">配置附件处理</h3>
+            <ol>
+              <li>打开「设置 → 附件处理」，选择 OCR、文档布局解析或音视频转写。需要自定义处理器时，在宿主安装可执行文件并开启「启用自定义命令」。</li>
+              <li>填写可执行文件、JSON 字符串数组形式的参数、输出格式和超时。用 <code>{input}</code> 指向临时输入文件，并让命令按所选格式输出。</li>
+              <li>使用云服务时，在对应处理项勾选「该命令使用云服务」，核对接收方和保留策略后明确同意发送。保存后可查看命令检查状态，再用测试附件验证结果。</li>
+            </ol>
+            <p>看到「命令缺失」时检查宿主的安装位置和 PATH。看到「环境覆盖」时，以宿主环境变量为准。OCR 可使用本地 Tesseract 回退。</p>
           </section>
 
           <section class="docs-section" aria-labelledby="sessions">
@@ -1102,6 +1124,13 @@ clawsmith web
 export CLAWSMITH_API_TOKEN="$(openssl rand -hex 32)"
 HOST=0.0.0.0 CLAWSMITH_ALLOW_REMOTE=1 clawsmith web</code></pre>
             </div>
+            <h3 id="web-workspace-management">管理工作区与新建会话</h3>
+            <ul>
+              <li>在侧栏「工作区」中展开项目，查看并打开它的历史会话。展开不会切换当前会话；放大镜按项目名称或路径筛选工作区。手机上先点左上角的侧栏图标。</li>
+              <li>点击「管理工作区」查看已登记的目录和路径，或打开该项目最近的会话。在新会话草稿中，点击「使用」会更新草稿的工作区。</li>
+              <li>点击「添加工作区」选择目录并填写名称。没有可用的系统目录选择器时，手动输入 <strong>运行 clawsmith 服务的主机</strong> 上的目录路径。添加仅限服务所有者；重复添加同一路径会复用原工作区。</li>
+              <li>点击「新建对话」，在输入框上方选择工作区和场景，在底部选择模型、添加附件。切换草稿工作区会保留文字和附件；首条消息发送时才创建会话。继续历史会话不会改变它原有的工作区。</li>
+            </ul>
             <h3>多客户端工作方式</h3>
             <ul>
               <li>运行中的 turn 支持排队、暂停、编辑、重排和 interrupt-and-redirect。</li>
@@ -1122,6 +1151,28 @@ HOST=0.0.0.0 CLAWSMITH_ALLOW_REMOTE=1 clawsmith web</code></pre>
                 </tbody>
               </table>
             </div>
+
+            <h3 id="settings-general">通用设置</h3>
+            <ul>
+              <li>打开「设置 → 通用」选择界面语言和浅色、深色或跟随系统主题。这些偏好保存在当前浏览器。</li>
+              <li>「显示模型思考过程」控制轨迹详情是否展示模型思考内容。「显示 token 用量」控制每轮用量、会话累计和上下文占用的展示。</li>
+              <li>有管理权限时，可以设置产物保留天数、单会话配额和全局配额。新的保留天数适用于之后创建的产物。「保存并清理」会立即按新配额清理旧产物，提交前请核对范围。</li>
+            </ul>
+          </section>
+
+          <!-- 设置标题中的使用指南直达本节，保留固定的个人待办锚点。 -->
+          <section class="docs-section" aria-labelledby="personal-tasks">
+            <span class="docs-kicker">核心功能 / 会话管理</span>
+            <h2 class="docs-section-anchor" id="personal-tasks">个人待办</h2>
+            <p>打开 Web「设置 → 个人待办」，使用同一 Profile 和身份时，可在不同会话中查看和管理同一份清单。</p>
+            <h3>新建和查找事项</h3>
+            <ol>
+              <li>点击「新建事项」，填写标题，按需添加说明、优先级和截止时间。</li>
+              <li>用标题或说明搜索，或按等待对象和截止时间筛选。</li>
+              <li>默认显示未完成事项。切换到「全部事项」可查找已完成、已取消和已归档的记录。</li>
+            </ol>
+            <h3>编辑、历史和提醒</h3>
+            <p>打开事项详情可编辑状态、负责人和关联事项，也可查看历史记录。截止时间用于显示和筛选。要收到提醒，请在「设置 → 定时任务」单独创建固定提醒并选择收件会话。</p>
           </section>
 
           <section class="docs-section" aria-labelledby="recovery">
@@ -1212,7 +1263,14 @@ clawsmith restore ./backups/clawsmith.sqlite</code></pre>
 /memory reject &lt;candidate-id&gt;
 /memory forget &lt;id&gt;</code></pre></div>
 <h3>审核与事实边界</h3><p>自动学习的记忆候选与冲突处理默认先审核；使用 <code>/memory pending</code> 查看候选后再批准或拒绝。用户也可以通过命令显式写入或遗忘信息。<code>memory_search</code> 返回的历史信息不能替代重新读取当前文件。</p>
-</section>
+
+            <h3 id="settings-memory">搜索、审核和维护记忆</h3>
+            <ol>
+              <li>打开「设置 → 记忆」，按内容搜索，并用范围或来源过滤。项目记忆随当前项目显示。</li>
+              <li>展开条目查看内容与来源，需要修正时进入编辑并保存。待审核候选可以通过或拒绝。</li>
+              <li>过时条目可归档，需要时从归档区恢复。找不到条目时先清除筛选，确认当前会话和项目范围。</li>
+            </ol>
+          </section>
 
           <section class="docs-section" aria-labelledby="project-context">
 <span class="docs-kicker">核心功能 / 记忆与上下文</span>
@@ -1472,6 +1530,13 @@ browser_back()</code></pre>
               <li>命令还受超时、CPU、输出大小、文件大小和平台沙箱限制。</li>
               <li>部分隔离不会被包装成完整沙箱；严格隔离需要 Docker/VM 或受支持的平台后端。</li>
             </ul>
+
+            <h3 id="settings-permissions">在 Web 配置权限规则</h3>
+            <ol>
+              <li>选定会话后打开「设置 → 权限」，查看当前会话策略。选择权限模式时，按页面提示确认影响范围。</li>
+              <li>新建规则时选择会话、项目或用户作用域，填写工具名和允许、询问或拒绝行为。需要缩小匹配范围时，再填路径前缀或命令前缀。</li>
+              <li>保存后核对规则列表。判断一次操作为何被拦截时，展开「最近审批」并按工具或结果筛选。</li>
+            </ol>
           </section>
 
           <header class="docs-chapter" id="chapter-extensions">
@@ -1573,6 +1638,13 @@ mcp__repo-tools__catalog_refresh()</code></pre>
               Server 发出目录变化通知后，Core 会标记缓存；新工具必须刷新 catalog 后才可能进入
               下一轮模型工具表。stdio 断线不会自动重放 mutation calls。
             </p>
+
+            <h3 id="settings-mcp">在 Web 配置 MCP 服务</h3>
+            <ol>
+              <li>打开「设置 → MCP 服务」，新建服务或导入配置 JSON。stdio 使用本地命令和参数，远程传输使用服务的完整端点 URL。</li>
+              <li>保存后展开服务详情，核对命令或地址及权限范围。信任后验证连接，再按需启用。</li>
+              <li>连接失败时先核对宿主的命令和 PATH，或确认远程端点、传输类型与认证匹配。</li>
+            </ol>
           </section>
 
           <section class="docs-section" aria-labelledby="skills">
@@ -1595,7 +1667,11 @@ version: 1
             </div>
             <h3>审核与维护</h3><p>使用 <code>/skills</code> 查看技能与学习候选。Skill 学习默认先审核再采用；技能中的步骤仍受当前会话权限、审批和工具可用性约束。</p>
 <p>需要保存个人偏好或项目事实时，使用<a href="#memory">长期记忆</a>；需要固定项目规则时，使用<a href="#project-context">项目上下文</a>。</p>
-</section>
+
+            <h3 id="settings-skills">审核和维护技能库</h3>
+            <p>打开「设置 → 技能」查看已安装技能和学习候选。审核候选的内容后，可以通过或拒绝。归档后的技能移出可用列表，需要重新使用时从归档记录恢复。</p>
+            <p>手动编写技能时，可以按本节的 <code>SKILL.md</code> 结构保存到宿主技能目录。运行时仍按当前会话的工具权限执行。</p>
+          </section>
 
           <section class="docs-section" aria-labelledby="lsp">
 <span class="docs-kicker">扩展能力 / LSP</span>
@@ -1696,7 +1772,8 @@ lsp_formatting(path="packages/auth/session.ts")</code></pre>
               </table>
             </div>
 
-            <h3>统一配置流程</h3>
+            <span id="messaging-platforms-统一配置流程" aria-hidden="true"></span>
+            <h3 id="settings-messaging">在 Web 连接消息平台</h3>
             <ol class="docs-steps">
               <li>
                 <strong>准备平台身份</strong>
@@ -1836,6 +1913,7 @@ lsp_formatting(path="packages/auth/session.ts")</code></pre>
                 iLink 返回 <code>-14</code> 表示登录 Session 已失效，需要重新扫码；
                 <code>-2</code> 表示限流，adapter 会退避后重试。
               </li>
+              <li>普通私聊已能回复，但定时任务通知显示已取消时，请检查<a href="#cron-notification-upgrade">收件会话是否需要更新</a>。</li>
               <li>群聊没有响应时，先确认群策略为 <code>allowlist</code> 且群 ID 已加入白名单。</li>
               <li>停止服务会关闭长轮询；重新启动后继续处理尚未消费的平台事件。</li>
             </ul>
@@ -2281,8 +2359,9 @@ clawsmith daemon stop</code></pre>
             <h2 class="docs-section-anchor" id="cron">Cron 与持久调度</h2>
             <h3>创建持久任务</h3>
             <p>
-              Cron 使用五字段表达式和显式 IANA 时区。任务、运行历史、Session、turn、lease、
-              取消和 artifact IDs 都持久化；无人值守 turn 不能请求交互审批。
+              Cron 使用五字段表达式和显式 IANA 时区，也支持一次性绝对时间和相对延时。
+              任务、运行历史与执行租约会持久化；Agent 任务拥有独立 Session 和 turn，
+              无人值守 turn 不能请求交互审批。固定内容提醒不创建模型 Session。
             </p>
             <div class="docs-code" data-language="terminal">
               <pre><code>/cron add "0 9 * * 1-5" --timezone Asia/Shanghai \
@@ -2293,6 +2372,29 @@ clawsmith daemon stop</code></pre>
 /cron resume &lt;job-id&gt;
 /cron run-now &lt;job-id&gt;</code></pre>
             </div>
+            <h3>一次性提醒与通知</h3>
+            <p>
+              可用 <code>clawsmith cron preview "30 分钟后" --timezone Asia/Shanghai</code> 确认时间，
+              再在 Web「设置 → 定时任务」创建一次性固定提醒并选择已配对的收件会话。
+              提醒执行后先进入当前 Profile 的持久通知队列；没有收件目标时报告
+              <code>unavailable</code>。<code>queued</code> 表示入队，<code>accepted</code>
+              表示平台发送调用成功，都不代表最终送达。
+            </p>
+            <p>
+              新建 Agent 任务可选择「结果收件会话」。成功后发送脱敏摘要，最终失败或超时后发送简短状态。留空时结果保存在运行历史。
+              收件人在原会话回复 <code>[通知:ID]</code> 并说明下一步，可继续处理对应结果。
+            </p>
+            <p>
+              「通知与投递状态」可延后排队通知、重试明确失败的记录，或标记已核对的未知记录。
+              通知偏好支持时区、免打扰、每日上限、渠道和同一会话的普通通知合并。
+            </p>
+            <h3 id="cron-notification-upgrade">升级后更新收件会话</h3>
+            <ol>
+              <li>启动新版本，在已配对的原平台会话发一条普通消息，确认 Bot 回复。若提示需要配对，先完成配对。</li>
+              <li>新建任务时，重新选择当前的「提醒收件会话」或「结果收件会话」。也可调用 <code>GET /cron/notification-targets</code> 获取目标，再通过 <code>PATCH /cron/jobs/&lt;id&gt;</code> 更新已有任务的 <code>notificationTarget</code>。</li>
+              <li>运行任务后查看「通知与投递状态」。如旧绑定失效，任务可能正常完成，通知会在发送前标记为已取消。</li>
+            </ol>
+            <p>Web 的「改期」只更新时间。通过 Web 新建替代任务后，可以暂停旧任务以避免重复运行。</p>
             <h3>无人值守规则</h3>
             <p>
               调度任务应使用只读或最小权限模式，并把验证命令写进 prompt。任何需要人工审批的
@@ -2306,6 +2408,13 @@ clawsmith daemon stop</code></pre>
 /commands log &lt;command-id&gt;
 /artifact &lt;artifact-id&gt;</code></pre>
             </div>
+
+            <h3 id="settings-cron">在 Web 创建和管理定时任务</h3>
+            <ol>
+              <li>打开「设置 → 定时任务」新建任务。重复任务填写五字段 Cron 和时区，例如 <code>0 9 * * 1-5</code> 配合 <code>Asia/Shanghai</code> 表示工作日 09:00。</li>
+              <li>一次性任务先预览时间。Agent 任务填写提示词，可选已配对的结果收件会话。固定提醒填写消息并选择提醒收件会话。</li>
+              <li>保存后检查下次运行时间。可在列表暂停、恢复或立即运行，并在运行历史查看状态和产物。一次性任务支持改期。「立即运行」会额外执行一次并保留原计划。只需提醒一次时，保存后等待计划到期。</li>
+            </ol>
           </section>
 
           <section class="docs-section" aria-labelledby="hooks">
@@ -2386,6 +2495,10 @@ Review the current diff. Report blocking findings with file evidence.</code></pr
               manifest 的工具、Skill、Hook、写入路径、命令前缀、Memory scope、模型和权限模式
               都必须位于父运行时上限内。子 Agent 不能通过 manifest 或委派参数扩大权限。
             </p>
+
+            <h3 id="settings-agents">在 Web 查看和启用 Agents</h3>
+            <p>打开「设置 → Agents」查看当前 Agent 定义。展开一条记录可核对角色、工具和权限。启用后，该定义可用于任务委派，实际权限仍受上级 Agent 限制。</p>
+            <p>添加或编辑自定义角色时，按本节的定义格式修改宿主上的 Agent 文件，再回到此页刷新。空工具列表表示不授予工具，省略工具声明则继承。</p>
           </section>
 
           <section class="docs-section" aria-labelledby="agent-delegation">
@@ -2486,6 +2599,20 @@ interrupt_agent(agentId="child-session")</code></pre>
               <code>coding</code> 强调实现、review 和验证；<code>blog</code> 按调研、写作、审稿
               分工；<code>brainstorm</code> 使用发散、挑战、收敛阶段。Scene 只能收窄工具和权限。
             </p>
+
+            <h3 id="settings-team">查看团队任务</h3>
+            <ol>
+              <li>打开有团队任务的会话，再进入「设置 → 团队任务」。任务和消息按当前会话显示。</li>
+              <li>展开任务查看状态、父任务、依赖、负责人和写入范围。任务受阻时，先检查依赖的任务是否完成。</li>
+              <li>在消息区选择收件人查看协作消息，需要最新状态时刷新。</li>
+            </ol>
+
+            <h3 id="settings-workflows">启动和管理工作流</h3>
+            <ol>
+              <li>在会话输入框输入 <code>/scene coding run &lt;任务描述&gt;</code>。也可根据任务选择 <code>blog</code> 或 <code>brainstorm</code> 场景。</li>
+              <li>打开「设置 → 工作流」查看当前会话的运行记录。展开一条记录检查进度、步骤、依赖、产物和预算，按需打开运行日志。</li>
+              <li>根据运行状态使用运行、暂停、恢复或取消操作。失败时先查看出错步骤和最后一条相关日志。</li>
+            </ol>
           </section>
 
           <section class="docs-section" aria-labelledby="worktrees">
@@ -2510,6 +2637,13 @@ interrupt_agent(agentId="child-session")</code></pre>
               系统先执行 <code>git apply --check</code>，验证所有文件后再写入；冲突不会留下
               半个 patch。Worktree apply 不会自动 commit、push 或创建 PR。
             </p>
+
+            <h3 id="settings-worktrees">在 Web 创建和比较并行 Worktree</h3>
+            <ol>
+              <li>选择位于 Git 仓库中的工作区，打开「设置 → 并行 Worktree」，填写方案名称并创建。</li>
+              <li>从列表打开方案会话，在独立工作区处理任务。使用比较功能检查变更和验证结果。</li>
+              <li>选择方案后按页面提示确认应用。应用前确认原工作区处于方案的基线分支且没有本地修改。也可归档方案或确认丢弃。</li>
+            </ol>
           </section>
 
           <section class="docs-section" aria-labelledby="profiles">
@@ -2646,12 +2780,12 @@ Profile writer -> wechat / credential B  ✓</code></pre>
 PORT=3220 HOST=127.0.0.1 clawsmith web
 
 /security pair-device "Remote laptop"
-/security pair-device "Read only" viewer --workspace &lt;workspace-id&gt;
+/security pair-device viewer "Read only" --workspace &lt;workspace-id&gt;
 /security revoke-device &lt;device-id&gt;</code></pre>
             </div>
             <p>
               <code>CLAWSMITH_API_TOKEN</code> 只用于首次引导。SQLite 只保存设备 token 哈希；
-              owner 设备可操作审批和写入，viewer 设备只读，workspace ACL 会继续收窄可见范围。
+              操作员设备按自己的权限进行审批和写入，只读设备只能查看被授权的工作区。
             </p>
             <h3>命令与桌面隔离</h3>
             <p>
@@ -2659,6 +2793,21 @@ PORT=3220 HOST=127.0.0.1 clawsmith web
               <code>sandbox-exec</code>，Linux 使用 <code>bwrap</code>，Windows 原生 ACL
               只提供兼容级部分隔离；严格隔离应显式选择 Docker、VM 或远程 Execution World。
             </p>
+
+            <h3 id="settings-devices">配对设备与管理访问范围</h3>
+            <ol>
+              <li>用拥有管理权限的身份打开「设置 → 设备」，点击「配对设备」。填写名称，并核对设备所属用户、角色和可访问的工作区。</li>
+              <li>「只读」角色必须指定工作区。操作员的权限也受工作区访问范围限制。</li>
+              <li>配对后立即复制一次性展示的设备令牌，在目标客户端连接同一服务。返回设备详情可以修改访问范围或撤销设备。</li>
+            </ol>
+            <p>显示「设备认证未启用」时，先完成本节的远程访问与设备引导。</p>
+
+            <h3 id="settings-security">查看安全事件和管理插件信任</h3>
+            <ol>
+              <li>打开「设置 → 安全」，查看近期事件，按需展开事件细节和较早记录。</li>
+              <li>在已安装插件列表检查来源、信任和启用状态，展开详情核对能力与权限。隔离或回滚前阅读确认信息。</li>
+              <li>安装插件归档时先选择文件并查看预览，核对发布者、权限、贡献和脚本，再确认应用。</li>
+            </ol>
           </section>
 
           <section class="docs-section" aria-labelledby="deployment">
@@ -3485,7 +3634,7 @@ git status --short</code></pre>
               <a href="https://github.com/sql668/clawsmith" target="_blank" rel="noreferrer">GitHub</a>
               <a href="https://www.npmjs.com/package/clawsmith" target="_blank" rel="noreferrer">npm</a>
             </div>
-            <p>clawsmith 开发者文档 · v0.1.10 · updated 2026-11-14</p>
+            <p>clawsmith 开发者文档 · 适用于 v0.1.11 · 更新于 2026-11-29</p>
             <p>© <span data-current-year></span> clawsmith. Proprietary software.</p>
           </footer>
         </article>
