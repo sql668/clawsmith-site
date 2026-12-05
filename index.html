@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="clawsmith 是本地优先的 Personal Agent。通过 CLI、Web 和消息平台处理个人任务，结合长期记忆、定时执行与受控工具，并将会话和权限数据留在本机。"
+      content="clawsmith 是本地优先的 Personal Agent。通过 CLI、Web 和消息平台管理个人待办、接收定时提醒、处理文档，并将会话和权限数据留在本机。"
     />
     <meta name="theme-color" content="#121918" />
     <link rel="manifest" href="./site.webmanifest" />
@@ -29,7 +29,7 @@
     <link rel="canonical" href="https://sql668.github.io/clawsmith-site/" />
     <title>clawsmith — 本地优先的 Personal Agent</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="./styles.css?v=20261027-1" />
+    <link rel="stylesheet" href="./styles.css?v=20261129-1" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -37,8 +37,8 @@
         "name": "clawsmith",
         "applicationCategory": "ProductivityApplication",
         "operatingSystem": "macOS, Linux, Windows",
-        "description": "本地优先的 Personal Agent，通过 CLI、Web 和消息平台处理个人任务，提供长期记忆、定时执行和受控工具。",
-        "softwareVersion": "0.1.10",
+        "description": "本地优先的 Personal Agent，支持跨会话待办、一次性提醒、定时通知和文档处理。",
+        "softwareVersion": "0.1.11",
         "offers": {
           "@type": "Offer",
           "price": "0",
@@ -83,13 +83,13 @@
     <a class="skip-link" href="#main">跳到主要内容</a>
 
     <header class="site-header" data-header>
-      <a class="brand" href="#top" aria-label="clawsmith v0.1.10 首页">
+      <a class="brand" href="#top" aria-label="clawsmith v0.1.11 首页">
         <svg class="brand-mark" viewBox="0 0 44 44" aria-hidden="true">
           <path d="M6 8h32v28H6z" />
           <path d="M13 14 20 30M21 12l7 20M29 10l7 22" />
         </svg>
         <span class="brand-word">clawsmith</span>
-        <span class="brand-version">v0.1.10</span>
+        <span class="brand-version">v0.1.11</span>
       </a>
 
       <button
@@ -335,8 +335,8 @@
               Agent 可以整理资料、跟进定时任务，也可以进入代码工作区完成修改与验证。
             </p>
             <p>
-              任务可以暂停、审阅、回退和恢复。会话与记忆默认保存在本机，
-              从不同入口回来时仍能继续此前的工作。
+              在一个会话记下待办，换个会话也能继续跟进。设置一次性提醒，或让定时任务把结果发到已配对的会话，
+              收到后直接在原会话回复。
             </p>
           </div>
         </div>
@@ -360,7 +360,8 @@
             <div>
               <h3>真正的工具循环</h3>
               <p>
-                搜索、读取、编辑、命令和多模态输入组成连续循环。只读工具可并行，写操作保持顺序和授权。
+                搜索、读取和编辑都在权限范围内执行。处理附件时，可使用 PDF 原生目录和表格；配置转写后，可按时间定位音视频片段。
+                <a href="./docs/#attachment-preview">查看附件用法</a>。
               </p>
             </div>
             <ul class="code-snippet" aria-label="工具调用示例">
@@ -401,7 +402,7 @@
             <h3>会话不在刷新后消失</h3>
             <p>
                 消息、事件、审批、任务进度和检查点写入 SQLite。刷新页面、换客户端或进程中断后，
-                仍能按事件序号回放并判断哪些动作已经发生。
+                仍能按事件序号回放并判断哪些动作已经发生。需要迁移时，可<a href="./docs/#data-lifecycle">导出会话或工作区会话集合</a>。
             </p>
             <div class="event-rail" aria-hidden="true">
               <i></i><i></i><i></i><i></i>
@@ -443,12 +444,18 @@
           <article class="capability-card">
             <div class="card-index">07 / MESSAGING</div>
             <h3>在熟悉的消息入口继续</h3>
-            <p>微信、QQ 和 Email 接入同一套会话与审批机制。联系人需要经过配对或访问策略校验，才能发起任务。</p>
+            <p>
+              微信、QQ 和 Email 接入同一套会话与审批机制。收到定时任务的结果后，可在原收件会话按通知 ID 回复。
+              从旧版升级？先<a href="./docs/#cron-notification-upgrade">更新收件会话</a>。
+            </p>
           </article>
           <article class="capability-card">
-            <div class="card-index">08 / SCHEDULE</div>
-            <h3>把重复任务交给日程</h3>
-            <p>为周期任务设置时区与计划，查看每次运行记录。无人值守时需要审批的动作会被拒绝。</p>
+            <div class="card-index">08 / TASKS &amp; SCHEDULE</div>
+            <h3>跨会话跟进待办，到点提醒</h3>
+            <p>
+              同一 Profile 和身份下，换个会话也能查看<a href="./docs/#personal-tasks">个人待办</a>和修改历史。
+              固定提醒不调用模型，可设置一次性时间；也可<a href="./docs/#cron">安排周期性 Agent 任务</a>。
+            </p>
           </article>
         </div>
       </section>

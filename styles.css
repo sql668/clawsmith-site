@@ -1039,6 +1039,13 @@ pre {
   line-height: 1.8;
 }
 
+/* 段落内的手册入口保留下划线，不只靠颜色区分正文与链接。 */
+.capability-card p a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .capability-dark .card-index,
 .capability-dark p {
   color: rgba(255, 255, 255, 0.55);

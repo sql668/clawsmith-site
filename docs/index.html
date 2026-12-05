@@ -1066,6 +1066,19 @@ read_artifact(artifactId, query="ERROR")
 read_artifact(artifactId, offset=64000, maxBytes=32000)</code></pre>
             </div>
 
+            <h3 id="attachment-preview">PDF 目录、跨页表格与音视频</h3>
+            <p>
+              已有 PDF 时，可让 Agent 用 <code>document_outline</code> 查看原生目录，
+              用 <code>document_tables</code> 查询由布局解析器识别的表格片段；只有表 ID 和列定义一致时，
+              才合并跨页表格并保留来源页。配置带时间戳的转写 Provider 后，可按时间读取或搜索音视频片段；
+              <code>media_search</code> 还可为命中结果附带有限的关联画面。这不等同于独立视觉场景识别。
+            </p>
+            <h3>预览和批注</h3>
+            <p>
+              Web 历史附件支持 PDF 页级预览；同一会话可把另一份文档加入对照窗格并分别缩放。
+              页级批注只保存在当前会话，不会自动发送给模型或其他会话。需要 OCR、布局解析或音视频转写时，
+              参见<a href="#settings-attachments">附件处理设置</a>。
+            </p>
             <h3 id="settings-attachments">配置附件处理</h3>
             <ol>
               <li>打开「设置 → 附件处理」，选择 OCR、文档布局解析或音视频转写。需要自定义处理器时，在宿主安装可执行文件并开启「启用自定义命令」。</li>
@@ -1172,7 +1185,13 @@ HOST=0.0.0.0 CLAWSMITH_ALLOW_REMOTE=1 clawsmith web</code></pre>
               <li>默认显示未完成事项。切换到「全部事项」可查找已完成、已取消和已归档的记录。</li>
             </ol>
             <h3>编辑、历史和提醒</h3>
-            <p>打开事项详情可编辑状态、负责人和关联事项，也可查看历史记录。截止时间用于显示和筛选。要收到提醒，请在「设置 → 定时任务」单独创建固定提醒并选择收件会话。</p>
+            <p>打开事项详情可编辑状态、负责人、截止时间和关联事项，也可查看每次修改的版本历史。截止时间用于显示和筛选；它本身不会自动触发提醒。一次性 at/after 提醒请到「设置 → 定时任务」预览确认时间，再创建固定提醒、选择收件会话，并按需选择错过执行策略。延期或编辑提醒后，旧计划版本会失效。</p>
+            <h3>CLI 与个人数据边界</h3>
+            <div class="docs-code" data-language="terminal">
+              <pre><code>/tasks
+clawsmith tasks list</code></pre>
+            </div>
+            <p>交互式 CLI 输入 <code>/tasks</code> 列出同一份个人待办；根命令支持 <code>create</code>、<code>list</code>、<code>read</code>、<code>update</code> 与 <code>history</code>，修改必须提供幂等 operation ID，更新还须提交预期版本。会话导出不包含独立的个人事项数据库，因此不要把会话导出当作待办备份；Profile 完整备份与恢复仍是单独范围。</p>
           </section>
 
           <section class="docs-section" aria-labelledby="recovery">
@@ -1202,26 +1221,28 @@ HOST=0.0.0.0 CLAWSMITH_ALLOW_REMOTE=1 clawsmith web</code></pre>
 <span class="docs-kicker">核心功能 / 会话管理</span>
             <h2 class="docs-section-anchor" id="data-lifecycle">导出、备份与清理数据</h2>
             <h3>导出单个会话</h3>
+            <p>在 Web 打开一个空闲会话，点击页头的「导出会话」下载 JSON。CLI 可选择 JSON 或 JSONL：</p>
             <div class="docs-code" data-language="terminal">
               <pre><code>/export ./exports/session.json
 /export ./exports/session.jsonl --jsonl
-/export ./exports/session-with-files.zip --attachments</code></pre>
+/export ./exports/session-with-files.json --attachments</code></pre>
             </div>
             <p>
-              默认导出排除凭据、图片与附件正文、artifact 正文、Memory、Skill、待审批请求和
+              默认导出排除凭据、图片与附件正文、artifact 正文、Memory、Skill、个人待办数据库、待审批请求和
               宿主绝对路径，并写入格式版本与 SHA-256。<code>--attachments</code> 会包含当前消息
               实际引用的附件，文件可能含敏感内容，应单独加密和限制访问。
             </p>
 
             <h3>导入与迁移</h3>
             <div class="docs-code" data-language="terminal">
-              <pre><code>/export-workspace ./exports/workspace.zip
-/import ./exports/session.json
-/import ./exports/workspace.zip</code></pre>
+              <pre><code>/export-workspace ./exports/workspace.json
+/import ./exports/session.jsonl
+/import ./exports/workspace.json</code></pre>
             </div>
             <p>
-              导入会重新校验格式版本、体积、消息/事件数量和摘要，并生成新 session ID，不会覆盖
-              已有会话；失败时删除半导入数据。JSONL 每行承载一条消息、事件或附件，适合流式传输。
+              导入只接受明文 JSON 或 JSONL，不支持 ZIP 等压缩格式。导入时重新校验格式版本、大小、记录数量和 SHA-256；
+              JSONL 还必须包含完整的末尾清单。成功时生成新的会话 ID，不覆盖已有会话。写入失败后会尝试撤销本次新增的
+              会话和附件绑定；如果回滚也失败，请先检查是否有残留，再重试。
             </p>
 
             <h3>预览后清理</h3>
@@ -2378,7 +2399,8 @@ clawsmith daemon stop</code></pre>
               再在 Web「设置 → 定时任务」创建一次性固定提醒并选择已配对的收件会话。
               提醒执行后先进入当前 Profile 的持久通知队列；没有收件目标时报告
               <code>unavailable</code>。<code>queued</code> 表示入队，<code>accepted</code>
-              表示平台发送调用成功，都不代表最终送达。
+              表示平台接受发送请求，都不代表最终送达。微信私聊已实测收到固定提醒、收到定时 Agent 结果和原会话续聊；
+              不把这些验证等同于平台提供了最终送达回执。
             </p>
             <p>
               新建 Agent 任务可选择「结果收件会话」。成功后发送脱敏摘要，最终失败或超时后发送简短状态。留空时结果保存在运行历史。
